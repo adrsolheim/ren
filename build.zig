@@ -7,9 +7,6 @@ pub fn build(b: *std.Build) void {
         .root_source_file = b.path("src/root.zig"),
         .target = target,
     });
-    //
-    //
-    //
     const exe = b.addExecutable(.{
         .name = "ren",
         .root_module = b.createModule(.{
@@ -21,6 +18,12 @@ pub fn build(b: *std.Build) void {
             },
         }),
     });
+    // include GLAD
+    exe.root_module.addIncludePath(b.path("libs/glad/include"));
+    exe.root_module.addCSourceFile(.{
+        .file = b.path("libs/glad/src/glad.c"),
+    });
+    
     exe.root_module.link_libc = true;
     exe.root_module.linkSystemLibrary("glfw", .{});
     exe.root_module.linkSystemLibrary("GL", .{});
