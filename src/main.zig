@@ -4,6 +4,7 @@ const c = @cImport({
     @cInclude("glad/glad.h");
     @cInclude("GLFW/glfw3.h");
 });
+const VertexArray = @import("graphics/opengl/vertex_array.zig").VertexArray;
 
 const SCREEN_WIDTH: u16 = 800;
 const SCREEN_HEIGHT: u16 = 450;
@@ -39,14 +40,16 @@ pub fn main() !void {
         1, 2, 3  // second triangle
     };
 
-    var vao: u32 = 0;
-    c.glGenVertexArrays(1, &vao);
+    var vertex_array: VertexArray = .init(&vertices, &indices); 
 
-    var vbo: u32 = 0;
-    c.glGenBuffers(1, &vbo);
+    //var vao: u32 = 0;
+    //c.glGenVertexArrays(1, &vao);
 
-    var ebo: u32 = 0;
-    c.glGenBuffers(1, &ebo);
+    //var vbo: u32 = 0;
+    //c.glGenBuffers(1, &vbo);
+
+    //var ebo: u32 = 0;
+    //c.glGenBuffers(1, &ebo);
     
     // vertex shader
     // position/transform on each vertex
@@ -71,12 +74,12 @@ pub fn main() !void {
     c.glDeleteShader(fs);
 
     // bind data to gpu
-    c.glBindVertexArray(vao);
-    c.glBindBuffer(c.GL_ARRAY_BUFFER, vbo);
-    c.glBufferData(c.GL_ARRAY_BUFFER, @sizeOf(f32) * 18, &vertices, c.GL_STATIC_DRAW);
+    //c.glBindVertexArray(vao);
+    //c.glBindBuffer(c.GL_ARRAY_BUFFER, vbo);
+    //c.glBufferData(c.GL_ARRAY_BUFFER, @sizeOf(f32) * 18, &vertices, c.GL_STATIC_DRAW);
 
-    c.glBindBuffer(c.GL_ELEMENT_ARRAY_BUFFER, ebo);
-    c.glBufferData(c.GL_ELEMENT_ARRAY_BUFFER, @sizeOf(f32) * 6, &indices, c.GL_STATIC_DRAW);
+    //c.glBindBuffer(c.GL_ELEMENT_ARRAY_BUFFER, ebo);
+    //c.glBufferData(c.GL_ELEMENT_ARRAY_BUFFER, @sizeOf(f32) * 6, &indices, c.GL_STATIC_DRAW);
 
     c.glVertexAttribPointer(0, 3, c.GL_FLOAT, c.GL_FALSE, 3 * @sizeOf(f32), @ptrFromInt(0));
     c.glEnableVertexAttribArray(0);
@@ -87,7 +90,8 @@ pub fn main() !void {
         c.glClear(c.GL_COLOR_BUFFER_BIT);
 
         c.glUseProgram(program);
-        c.glBindVertexArray(vao);
+        vertex_array.bind();
+        //c.glBindVertexArray(vao);
         c.glDrawElements(c.GL_TRIANGLES, 6, c.GL_UNSIGNED_INT, @ptrFromInt(0));
 
         c.glfwSwapBuffers(window);
