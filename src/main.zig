@@ -34,11 +34,15 @@ pub fn main() !void {
         0.5, 0.5, 0.0,
         0.5, -0.5, 0.0,
         -0.5, -0.5, 0.0,
-        -0.5, 0.5, 0.0
+        -0.5, 0.5, 0.0,
+        0.0, 1.0, 0.0,
+        0.0, -1.0, 0.0
     };
     const indices = [_]u32 {
         0, 1, 3, // first triangle
-        1, 2, 3  // second triangle
+        1, 2, 3,  // second triangle
+        3, 0, 4,  // third triangle
+        1, 2, 5,  // second triangle
     };
 
     var vertex_array: VertexArray = .init(&vertices, &indices); 
@@ -58,7 +62,7 @@ pub fn main() !void {
 
         shader.bind();
         vertex_array.bind();
-        c.glDrawElements(c.GL_TRIANGLES, 6, c.GL_UNSIGNED_INT, @ptrFromInt(0));
+        c.glDrawElements(c.GL_TRIANGLES, indices.len, c.GL_UNSIGNED_INT, @ptrFromInt(0));
 
         c.glfwSwapBuffers(window);
     }
