@@ -5,6 +5,7 @@ const c = @cImport({
     @cInclude("GLFW/glfw3.h");
 });
 const VertexArray = @import("graphics/opengl/vertex_array.zig").VertexArray;
+const Shader = @import("graphics/opengl/shader.zig").Shader;
 
 const SCREEN_WIDTH: u16 = 800;
 const SCREEN_HEIGHT: u16 = 450;
@@ -42,44 +43,10 @@ pub fn main() !void {
 
     var vertex_array: VertexArray = .init(&vertices, &indices); 
 
-    //var vao: u32 = 0;
-    //c.glGenVertexArrays(1, &vao);
-
-    //var vbo: u32 = 0;
-    //c.glGenBuffers(1, &vbo);
-
-    //var ebo: u32 = 0;
-    //c.glGenBuffers(1, &ebo);
-    
-    // vertex shader
-    // position/transform on each vertex
+    // vertex and fragment shaders
     const vs_src: [*c]const u8 = @embedFile("assets/vertex.glsl");
-    const vs: u32 = c.glCreateShader(c.GL_VERTEX_SHADER);
-    c.glShaderSource(vs, 1, &vs_src, null);
-    c.glCompileShader(vs);
-
-    // color output on **each pixel**
     const fs_src: [*c]const u8 = @embedFile("assets/fragment.glsl");
-    const fs: u32 = c.glCreateShader(c.GL_FRAGMENT_SHADER);
-    c.glShaderSource(fs, 1, &fs_src, null);
-    c.glCompileShader(fs);
-
-    const program = c.glCreateProgram();
-    c.glAttachShader(program, vs);
-    c.glAttachShader(program, fs);
-    c.glLinkProgram(program);
-
-    // no longer necessary
-    c.glDeleteShader(vs);
-    c.glDeleteShader(fs);
-
-    // bind data to gpu
-    //c.glBindVertexArray(vao);
-    //c.glBindBuffer(c.GL_ARRAY_BUFFER, vbo);
-    //c.glBufferData(c.GL_ARRAY_BUFFER, @sizeOf(f32) * 18, &vertices, c.GL_STATIC_DRAW);
-
-    //c.glBindBuffer(c.GL_ELEMENT_ARRAY_BUFFER, ebo);
-    //c.glBufferData(c.GL_ELEMENT_ARRAY_BUFFER, @sizeOf(f32) * 6, &indices, c.GL_STATIC_DRAW);
+    const shader: Shader = Shader.init(vs_src, fs_src);
 
     c.glVertexAttribPointer(0, 3, c.GL_FLOAT, c.GL_FALSE, 3 * @sizeOf(f32), @ptrFromInt(0));
     c.glEnableVertexAttribArray(0);
@@ -89,9 +56,8 @@ pub fn main() !void {
         c.glClearColor(0.2, 0.3, 0.4, 1.0);
         c.glClear(c.GL_COLOR_BUFFER_BIT);
 
-        c.glUseProgram(program);
+        shader.bind();
         vertex_array.bind();
-        //c.glBindVertexArray(vao);
         c.glDrawElements(c.GL_TRIANGLES, 6, c.GL_UNSIGNED_INT, @ptrFromInt(0));
 
         c.glfwSwapBuffers(window);
