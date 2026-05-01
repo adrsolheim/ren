@@ -50,7 +50,7 @@ pub fn main() !void {
     // vertex and fragment shaders
     const vs_src: [*c]const u8 = @embedFile("assets/vertex.glsl");
     const fs_src: [*c]const u8 = @embedFile("assets/fragment.glsl");
-    const shader: Shader = Shader.init(vs_src, fs_src);
+    const shader: Shader = try Shader.init(vs_src, fs_src);
 
     c.glVertexAttribPointer(0, 3, c.GL_FLOAT, c.GL_FALSE, 3 * @sizeOf(f32), @ptrFromInt(0));
     c.glEnableVertexAttribArray(0);
