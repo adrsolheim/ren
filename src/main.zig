@@ -10,13 +10,16 @@ const Shader = @import("graphics/opengl/shader.zig").Shader;
 const SCREEN_WIDTH: u16 = 800;
 const SCREEN_HEIGHT: u16 = 450;
 const WINDOW_TITLE: [:0]const u8 = "Example";
+var current_color: usize = 0;
+var last_color_update: i64 = undefined;
 
 
 
 fn framebufferSizeCallback(_: ?*c.GLFWwindow , width: i32, height: i32) callconv(.c) void {
     c.glViewport(0, 0, width, height);
 } 
-pub fn main() !void {
+pub fn main(init: std.process.Init) !void {
+    const io = init.io;
     _ = c.glfwInit();
     defer c.glfwTerminate();
 
@@ -61,10 +64,15 @@ pub fn main() !void {
     c.glVertexAttribPointer(0, 3, c.GL_FLOAT, c.GL_FALSE, 3 * @sizeOf(f32), @ptrFromInt(0));
     c.glEnableVertexAttribArray(0);
 
+    c.glClearColor(0.2, 0.3, 0.4, 1.0);
+    last_color_update = std.Io.Clock.real.now(io).toMilliseconds();
     while (c.glfwWindowShouldClose(window) == 0) {
+        if (c.glfwGetKey(window, c.GLFW_KEY_ENTER) == c.GLFW_PRESS and (std.Io.Clock.real.now(io).toMilliseconds() - last_color_update) > 400) {
+            cycleBackgroundColors();
+            last_color_update = std.Io.Clock.real.now(io).toMilliseconds();
+        }
         c.glfwPollEvents();
-        c.glClearColor(0.2, 0.3, 0.4, 1.0);
-        c.glClear(c.GL_COLOR_BUFFER_BIT);
+        c.glClear(c.GL_COLOR_BUFFER_BIT); // use state
 
         shader.bind();
         vertex_array.bind();
@@ -72,4 +80,18 @@ pub fn main() !void {
 
         c.glfwSwapBuffers(window);
     }
+}
+
+fn cycleBackgroundColors() void {
+    const rgb_colors: [3][4]f32 = .{
+        .{0.2, 0.3, 0.4, 1.0},    // light grey blue
+        .{1.0, 0.0, 0.0, 1.0},    // red
+        .{0.77, 0.64, 0.52, 1.0}, // light brown
+    };
+    const new_color_idx: usize = (current_color + 1) % rgb_colors.len;
+    const new_color = rgb_colors[new_color_idx];
+    // set state
+    c.glClearColor(new_color[0], new_color[1], new_color[2], new_color[3]);
+
+    current_color = new_color_idx;
 }
