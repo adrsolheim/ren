@@ -11,6 +11,11 @@ const SCREEN_WIDTH: u16 = 800;
 const SCREEN_HEIGHT: u16 = 450;
 const WINDOW_TITLE: [:0]const u8 = "Example";
 
+
+
+fn framebufferSizeCallback(_: ?*c.GLFWwindow , width: i32, height: i32) callconv(.c) void {
+    c.glViewport(0, 0, width, height);
+} 
 pub fn main() !void {
     _ = c.glfwInit();
     defer c.glfwTerminate();
@@ -20,6 +25,7 @@ pub fn main() !void {
     c.glfwWindowHint(c.GLFW_OPENGL_PROFILE, c.GLFW_OPENGL_CORE_PROFILE);
 
     const window = c.glfwCreateWindow(SCREEN_WIDTH, SCREEN_HEIGHT, WINDOW_TITLE, null, null) orelse return error.NoWindow;
+    _ = c.glfwSetFramebufferSizeCallback(window, framebufferSizeCallback);
     c.glfwMakeContextCurrent(window);
     if (c.gladLoadGLLoader(@ptrCast(&c.glfwGetProcAddress)) == 0) {
         return error.GladFailed;
