@@ -66,6 +66,9 @@ pub fn main(init: std.process.Init) !void {
 
     c.glClearColor(0.2, 0.3, 0.4, 1.0);
     last_color_update = std.Io.Clock.real.now(io).toMilliseconds();
+    // draw triangles in wireframe mode
+    c.glPolygonMode(c.GL_FRONT_AND_BACK, c.GL_LINE);   // lines
+    //c.glPolygonMode(c.GL_FRONT_AND_BACK, c.GL_FILL); // fill with color
     while (c.glfwWindowShouldClose(window) == 0) {
         if (c.glfwGetKey(window, c.GLFW_KEY_ENTER) == c.GLFW_PRESS and (std.Io.Clock.real.now(io).toMilliseconds() - last_color_update) > 400) {
             cycleBackgroundColors();
